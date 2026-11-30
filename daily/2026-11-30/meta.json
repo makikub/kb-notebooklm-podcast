@@ -1,0 +1,12 @@
+{
+  "date": "2026-11-30",
+  "title": "AIの知識は、ファイルだけで持ち運べるか — Markdown WikiとOKFの境界",
+  "source": "source.md",
+  "reading": "reading.html",
+  "sources": [
+    "https://cloud.google.com/blog/products/data-analytics/how-the-open-knowledge-format-can-improve-data-sharing",
+    "https://cloud.google.com/blog/products/data-analytics/introducing-okf-v0-3",
+    "https://github.com/open-knowledge-format/open-knowledge-format/blob/main/SPEC.md"
+  ],
+  "language": "ja"
+}
