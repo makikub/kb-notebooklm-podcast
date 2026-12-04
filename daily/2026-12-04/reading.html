@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>エージェントの安全は一つの点数で決まらない</title><meta name="description" content="事前レビュー、運用観測、敵対的監査をOpenAI、Anthropic、Googleの一次資料から読む"><style>body{max-width:760px;margin:0 auto;padding:2rem 1.3rem 5rem;font:17px/1.85 -apple-system,BlinkMacSystemFont,"Hiragino Kaku Gothic ProN",sans-serif;color:#213047;background:#fcfcf9}h1,h2{line-height:1.4;letter-spacing:-.02em}h1{font-size:2rem;margin:1.4rem 0}h2{font-size:1.35rem;margin-top:2.5rem}a{color:#1856a2;overflow-wrap:anywhere}header,.note{color:#536172}.lead{font-size:1.1rem}li{margin:.7rem 0}code{background:#edf0f4;padding:.1rem .3rem;border-radius:3px}footer{border-top:1px solid #ddd;margin-top:3rem;padding-top:1rem;font-size:.92rem}</style></head><body>
+<header>KB DAILY READING · 2026年12月4日 JST</header>
+<main><h1>エージェントの安全は一つの点数で決まらない<br>――事前レビュー、運用観測、敵対的監査</h1>
+<p class="lead">安全なエージェント運用に必要な証拠は、一回のベンチマークにも、一つの監視アラートにも収まらない。12月3日付の三社の一次資料から、異なる制御の役割を読み解く。</p>
+<p class="note">これはOpenAI、Anthropic、Googleの公開資料と、非公開KBの評価・デプロイゲートのマップを照合した整理。提供者の発表と筆者の提案を区別し、独立した実環境測定とは扱わない。</p>
+<h2>静的評価だけでは測れない</h2>
+<p>OpenAIはアラインメント測定を、既知の失敗を追う<strong>静的eval</strong>、訓練・内部利用や本番に近い環境での<strong>観測</strong>、監査エージェントによる<strong>敵対的探索</strong>に分けた。静的evalは回帰を比較できるが、未知の失敗や「評価されている」と認識したモデルの振る舞いを捉えにくい。内部運用の観測も、監視漏れや保護機構で行動が隠れる限界がある。敵対的監査で失敗を発見しても、それが本番でどの頻度で起きるかは示さない。<a href="#ref-openai">[1]</a></p>
+<h2>検知と停止は同じではない</h2>
+<p>GoogleはAgent Anomaly DetectionにToken Misuse検出器を追加した。過大な出力、再帰的な再要約、終わらない反復などについて、統計的な一次選別を行い、疑わしいsessionをLLMで詳しく調べる。Gemini Enterprise Agent Platform上の<strong>Private Preview</strong>で、ADK 2.1.0以降が条件。結果は約2分遅れで、agentを自動停止しない。<a href="#ref-google">[2]</a></p>
+<p>同社の模擬legal-document reviewでは、対象の暴走トークン例でrecallが29%から76%、precisionが94%から98%になった。これはシミュレーションの数字で、コード生成や本番利用にそのまま当てはめられない。短時間の作業では事後検知だけでは手遅れになり得る。<a href="#ref-google">[2]</a></p>
+<h2>変更前のレビューをコードに置く</h2>
+<p>AnthropicはClaude PlatformのTerraform providerをベータ公開した。組織のワークスペースやサービスアカウント、Managed Agentsのagent・環境・vault・skillなどをコードで管理し、<code>plan</code>の差分を見てから<code>apply</code>できる。公式source addressは<code>anthropics/anthropic</code>。ベータで資源型や引数は変わり得るため、lockfileによる版管理を勧める。環境ごとに管理可能な資源は異なる。<a href="#ref-anthropic-release">[3]</a><a href="#ref-anthropic-guide">[4]</a></p>
+<p>コード化は変更をレビュー可能にするが、レビューの正しさや権限設定の安全を自動保証するわけではない。</p>
+<h2>運用で分けたい三つの問い</h2>
+<ol><li><strong>実行前:</strong> 権限の範囲と<code>plan</code>の差分から、許してよい操作か。</li><li><strong>実行中／事後:</strong> トレースと費用に異常はないか。検知遅延のあいだに何が起き得るか。<a href="#ref-google">[2]</a></li><li><strong>次のリリース前:</strong> 既知の失敗はevalで再発しないか。敵対的監査で未知の失敗を探せるか。<a href="#ref-openai">[1]</a></li></ol>
+<p>非公開KBの評価信頼性とデプロイゲートのマップも、評価の証拠とpre-merge／pre-deploy／人間の承認／post-deployの制御を別層に置く。三社の資料をこの枠に重ねたのは筆者の解釈であり、三社の共同提案ではない。</p>
+<h2>小さな検証の形</h2>
+<p>一つのagent作業で、適用前の差分・権限レビュー、実行ログと費用の観測、実際の失敗から作る再現evalを組にする。意図しない権限変更が<code>plan</code>で見えるか、異常検知から停止まで何分かかるか、正当な高負荷を誤判定しないかを記録する。これは資料に基づく提案であり、導入効果の実証結果ではない。</p>
+</main><footer><h2>原典</h2><ol><li id="ref-openai">OpenAI, “How we measure alignment” (2026-12-03): <a href="https://openai.com/index/how-we-measure-alignment/">公式記事</a></li><li id="ref-google">Google Developers Blog, “Catch token misuse with Agent Anomaly Detection” (2026-12-03): <a href="https://developers.googleblog.com/catch-token-misuse-with-agent-anomaly-detection/">公式記事</a></li><li id="ref-anthropic-release">Anthropic, Claude Platform release notes (2026-12-03): <a href="https://platform.claude.com/docs/en/release-notes/overview">公式更新履歴</a></li><li id="ref-anthropic-guide">Anthropic, Terraform provider docs (閲覧日2026-12-04、公開日記載なし): <a href="https://platform.claude.com/docs/en/cli-sdks-libraries/sdks/terraform">公式ガイド</a></li></ol><p><a href="source.md">原稿（Markdown）</a></p></footer></body></html>
