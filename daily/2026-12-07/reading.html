@@ -1,0 +1,24 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>共有エージェントは誰の権限で動くのか――指示・承認・秘密の境界</title><meta name="description" content="共有AIエージェントの指示者、承認者、実行アカウントを一次情報から整理"><style>body{max-width:780px;margin:0 auto;padding:2rem 1.3rem 5rem;font:17px/1.85 -apple-system,BlinkMacSystemFont,"Hiragino Kaku Gothic ProN",sans-serif;background:#fcfcf9;color:#233047}h1,h2{line-height:1.4}h1{font-size:2rem}h2{font-size:1.4rem;margin-top:2.4rem}a{color:#1856a2;overflow-wrap:anywhere}li{margin:.6rem 0}code{background:#edf0f4;padding:.1rem .3rem;border-radius:3px}header,footer{color:#536172}footer{border-top:1px solid #ddd;margin-top:3rem;padding-top:1rem}</style></head><body><header>KB DAILY READING · 2026年12月7日 JST</header><main><h1>共有エージェントは誰の権限で動くのか――指示・承認・秘密の境界</h1>
+<p>2026年12月7日 JST。Cursorの公式changelog、OpenAI API・Anthropic Platformの更新と、非公開KBの権限・デプロイゲートのマップを照合した読み物。製品の発表内容と筆者の運用提案を分ける。実環境での独立した権限試験ではない。</p>
+<h2>共有すると、実行者と指示者が分かれる</h2>
+<p>Cursorは12月7日、クラウドエージェントを共有画面でマルチプレイヤー操作できると発表した。Slack、Teams、Linear、GitHub、Jiraなどからチームメンバーが途中で指示を追加できる。共有画面で始まる実行の土台はチーム所有のサービスアカウントだが、作業を方向付ける人の認証・帰属・請求を使い、承認要求はその本人に非公開で届けると説明している。<a href="https://cursor.com/changelog/multiplayer-slack">Cursor公式changelog</a></p>
+<p>同社の説明では、同じCursorチームに属し、対象リポジトリに自分でもアクセスできる人だけが参加できる。共有実行では個人の秘密・ファイル・スキルを読み込まない。一方、個人のself-hosted環境などでは個人アカウントにフォールバックする。したがって「サービスアカウントだから常に個人の秘密は使われない」という一般化はできない。<a href="https://cursor.com/changelog/multiplayer-slack">Cursor公式changelog</a></p>
+<h2>前段の設定と入力の検査</h2>
+<p>OpenAI APIの12月4日更新は、Admin APIキーで組織のプロフィールとオプションのservice tier、ユーザー所有・サービスアカウントのAPIキー作成設定を取得・変更できるとする。キーを誰が作れるかという<strong>構成時の権限</strong>に関わる変更であり、個々の共有エージェントの実行主体を自動で保証する話ではない。<a href="https://developers.openai.com/api/docs/changelog">OpenAI API changelog</a></p>
+<p>Anthropicの12月4日更新はClaude Enterprise向けInference hooksのベータで、claude.aiへアップロードされる<strong>一部のファイル</strong>について、組織のセキュリティサーバーが保存前に許可・拒否できるという。対象を「一部」と明記する以上、すべての入口がカバーされるとは推測できない。<a href="https://platform.claude.com/docs/en/release-notes/overview">Anthropic Platform release notes</a></p>
+<h2>KBのマップから引いた運用上の問い</h2>
+<p>非公開KBの「Approval Policy Patterns and Escalation」「Agent Deployment Gates and Operational Risk」「Private MCP Boundaries」は、権限設定、危険操作の人間へのエスカレーション、実行後の監視を別の境界として扱う。三社の発表をこの枠で照らしたのは筆者の整理であり、共同仕様ではない。</p>
+<ul>
+<li><strong>誰が指示できるか</strong>: チーム所属とリポジトリアクセスを変更したとき、動作中の実行にも反映されるか。</li>
+<li><strong>誰が承認するか</strong>: 方向付ける人が交代した直後、危険な操作の承認要求は誰に届くか。</li>
+<li><strong>どの秘密が見えるか</strong>: 共有実行と個人環境へのフォールバックで、参照できる秘密・MCP接続・ファイルに差があるか。</li>
+<li><strong>失敗をどう見るか</strong>: 事前のキー作成制限やファイル検査を通過しても、実行ログと差分の監査が残るか。</li>
+</ul>
+<p>これらは導入前のテスト案であり、製品の不具合を確認したという意味ではない。まず権限の異なる二人とテスト用リポジトリだけで、指示者交代・承認拒否・個人環境フォールバックを再現する。通過条件は「予期しない人の権限や秘密を使わず、拒否を監査記録から確認できること」と置く。</p>
+<h2>原典と読み方</h2>
+<ul>
+<li><a href="https://cursor.com/changelog/multiplayer-slack">Cursor, “Multiplayer agents wherever you work” （2026-12-07）</a> — 発表された共有実行の仕様。実環境での独立検証ではない。</li>
+<li><a href="https://developers.openai.com/api/docs/changelog">OpenAI API changelog（2026-12-04項目）</a> — 組織設定の管理範囲。</li>
+<li><a href="https://platform.claude.com/docs/en/release-notes/overview">Anthropic Claude Platform release notes（2026-12-04項目）</a> — 一部のアップロードファイル検査のベータ。</li>
+</ul>
+<p>非公開KB参照: <code>wiki/maps/approval-policy-patterns-and-escalation.md</code>、<code>wiki/maps/agent-deployment-gates-and-operational-risk.md</code>、<code>wiki/maps/private-mcp-boundaries-2026-11-23.md</code>。本文はこれらの参照がなくても一次資料と運用上の問いを追えるよう構成した。</p></main><footer><a href="source.md">原稿（Markdown）</a></footer></body></html>
