@@ -1,0 +1,12 @@
+{
+  "date": "2026-12-07",
+  "title": "共有エージェントは誰の権限で動くのか――指示・承認・秘密の境界",
+  "source": "source.md",
+  "reading": "reading.html",
+  "language": "ja",
+  "sources": [
+    "https://cursor.com/changelog/multiplayer-slack",
+    "https://developers.openai.com/api/docs/changelog",
+    "https://platform.claude.com/docs/en/release-notes/overview"
+  ]
+}
