@@ -1,0 +1,10 @@
+{
+  "date": "2026-12-08",
+  "title": "良い返答が続いても、エージェントは一週間後に壊れる",
+  "source": "source.md",
+  "reading": "reading.html",
+  "language": "ja",
+  "sources": [
+    "https://developers.googleblog.com/evaluating-personal-ai-agents-with-longitudinal-simulation/"
+  ]
+}
