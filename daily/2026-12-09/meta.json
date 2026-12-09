@@ -1,0 +1,11 @@
+{
+  "date": "2026-12-09",
+  "title": "エージェントに身分証を渡す前に、権限の境界を二重に見る",
+  "source": "source.md",
+  "reading": "reading.html",
+  "language": "ja",
+  "sources": [
+    "https://claude.com/resources/articles/workload-authorization-grant",
+    "https://developers.googleblog.com/securing-machine-to-machine-access-to-gemini-enterprise-agents/"
+  ]
+}
