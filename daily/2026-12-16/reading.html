@@ -1,0 +1,55 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="MeeshoのAIコードレビューとAnthropicの独立評価者の提言から、AIに変更を通させる条件と評価の独立性を読む。"><title>AIにPRを通させる条件は「低リスク」だけでは足りない</title><style>:root{color-scheme:light}*{box-sizing:border-box}body{margin:0;background:#f5f3ec;color:#253134;font-family:-apple-system,BlinkMacSystemFont,"Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif;line-height:1.85}main{max-width:790px;margin:0 auto;padding:48px 24px 100px}.eyebrow{font-size:.82rem;letter-spacing:.12em;color:#34716c;font-weight:700}h1{font-size:clamp(2rem,5vw,3.4rem);line-height:1.35;letter-spacing:-.04em;margin:.5em 0 .3em}h2{font-size:1.38rem;margin:2.1em 0 .6em;border-left:4px solid #397d73;padding-left:.7em}p,li{font-size:1.04rem}header{border-bottom:1px solid #cbd6cf;padding-bottom:26px}.deck{font-size:1.18rem;color:#526160}.meta{color:#677776;font-size:.88rem}.callout{background:#e9efea;border-radius:14px;padding:18px 22px;margin:30px 0;border:1px solid #cfdfd5}a{color:#205b64;overflow-wrap:anywhere}code{font-size:.88em;background:#e6ece9;padding:.15em .35em;border-radius:4px}ol,ul{padding-left:1.5em}footer{margin-top:55px;border-top:1px solid #cbd6cf;padding-top:24px;font-size:.87rem;color:#526160}footer li{font-size:.88rem;margin:.7em 0}</style></head><body><main>
+<header><div class="eyebrow">KB Daily / Review &amp; Evaluation</div><h1>AIにPRを通させる条件は、<br>「低リスク」だけでは足りない</h1><p class="deck">自動承認の前に、何を根拠に通すのか、誰が評価するのかを決める。</p><p class="meta">2026年12月16日 · OpenAI / Anthropic / Googleの一次資料とKBマップを編纂</p></header>
+<div class="callout"><strong>要点</strong><br>Meeshoは、裏付けのコードを示せない指摘を捨て、「低リスク判定かつ全コメント解決済み」のPRだけを自動承認する。ただし効果の数値は公開されていない。</div>
+<p class="meta">2026年12月16日｜OpenAI・Anthropic・Googleの一次資料と既存KBマップから編纂した独立した読み物。公式の記述と、運用上の推論を分けて書く。</p>
+<h2>何が出たか</h2>
+<p>12月15日、OpenAIはインドのEC事業者Meeshoの事例「How Meesho lets AI clear low-risk pull requests」を公開した。MeeshoはGPT‑6.1 SolとCodex SDKでコードレビュー基盤mReviewを作り、一部のプルリクエスト（PR）をAIが自動で承認する。<a href="https://openai.com/business/customer-stories/meesho-code-review-codex/">OpenAI公式</a></p>
+<p>同じ日、Anthropicは「Policy principles for embedding independent evaluators in frontier AI companies」を公開した。AIを作る企業の中に、外部の独立した評価者を常駐させる法律の原則をまとめた政策提言だ。<a href="https://www.anthropic.com/news/policy-principles-embedded-evaluators">Anthropic公式</a></p>
+<p>一方は現場のコードレビュー、もう一方は国の制度の話だが、どちらも「誰が、何を根拠に、通してよいと判断するのか」を扱っている。</p>
+<h2>mReviewの仕組み：広く拾い、証拠で絞る</h2>
+<p>記事によると、mReviewは三つの段階で動く。</p>
+<ol>
+<li>変更した行だけでなく、その周りのコードも読む。正しさ、セキュリティ、性能のそれぞれを見るエージェントが、確信がなくても問題の候補を挙げる。この段階では、誤検知より見逃しの方が高くつくと考えているからだ。</li>
+<li>別のエージェントが、候補ごとに変更を呼び出し元や依存するサービスまでたどる。候補を裏付けるコードを示せなければ、その指摘はPRに書かない。</li>
+<li>重複をまとめ、重要なもの（blockerとwarning）だけをPRにコメントする。</li>
+</ol>
+<p>さらに、PRごとにリスクを判定し、迷ったら高く付ける。自動で承認するのは「低リスクと判定され、かつ全コメントが解決済み」のPRだけだ。低リスクの変更は速く進み、人のレビュアーは他のサービスに影響し得る変更に時間を使う。</p>
+<p>記事が挙げる例が分かりやすい。分析レポートに商品価格を追加したPRに、各価格が正しい商品に対応しているかを確かめるテストが付いていた。ところがテストは全商品に同じ価格を与えていたので、商品の順番が入れ替わっても通ってしまう。mReviewはこれを「失敗できないテスト」としてblockerに指定し、開発者はマージ前に修正した。何も壊れないので、人のレビューでは見落としやすい種類の問題だ。</p>
+<h2>信頼をどう測っているか</h2>
+<p>Meeshoは二つの数字を追っている。mReviewが単独で見つけたバグの割合と、開発者が解決したコメントの割合だ。Principal EngineerのVibin Reddy氏は後者を信頼の最も明確な兆候とし、「開発者がコメントを解決している場合にだけ、ツールを信頼していると分かる」と述べる。</p>
+<p>ただし、記事にはどちらの数値も載っていない。誤検知率や、自動承認したPRで後から障害が起きたかどうかも書かれていない。これはベンダーの顧客事例で、効果の大きさは確かめられない。<a href="https://openai.com/business/customer-stories/meesho-code-review-codex/">OpenAI公式</a></p>
+<h2>評価の正しさを支える「独立」と「公開」</h2>
+<p>Anthropicの提言は、フロンティアAI企業を外から評価する独立検証機関（IVO）の条件として7つの原則を挙げる。このうち、レビューや評価一般にも通じるのは次の点だ。<a href="https://www.anthropic.com/news/policy-principles-embedded-evaluators">Anthropic公式</a></p>
+<ul>
+<li>評価者は、内部の安全チームとほぼ同じアクセスを持つ。社内で使うモデルやツール、記録、従業員との面談を含む。</li>
+<li>評価者は、企業が自社の方針を守っているかだけでなく、その方針が実際にリスクを減らしているかも自分で判断する。基準がまだない分野では判断が主観的になるため、証拠と確信度をはっきり書く。</li>
+<li>報告は企業の編集なしに公開できる。企業は事実誤りを指摘し、反論を公開できるが、不利な発見を隠すことはできない。</li>
+<li>企業が自分で評価者を選んで払うと、甘い評価者を選ぶ誘因が生まれる。理想は共同の基金と中立的な割り当てだ。</li>
+</ul>
+<p>これは法制度への提言で、運用の実績報告ではない。記事自身も、Anthropicが既に受け入れている評価者の条件は推奨と完全には一致しないと書いている。</p>
+<h2>前日の評価記事とつなげると</h2>
+<p>12月14日にGoogle Developers Blogが公開した評価の記事は、人の判定と75/76で一致した評価基準が、決済の失敗2件のうち1件を見逃していた例を挙げた。一致率の高さは、まれな失敗の見逃しを隠す。<a href="https://developers.googleblog.com/tuning-evaluation-metrics-to-your-agents-domain/">Google Developers Blog</a></p>
+<p>Meeshoの「確信がなくても拾う」設計は、この見逃しを減らす方向に寄せたものと読める。そのうえで、裏付けのない指摘を捨てることで、開発者に届くノイズを抑えている。</p>
+<h2>運用への示唆（推論）</h2>
+<p>ここからはKBとしての推論で、記事が述べていることではない。</p>
+<ul>
+<li><strong>自動承認の条件を二つに分ける。</strong> 「変更のリスクが低い」と「指摘が裏付けられ、すべて解決された」は別の条件だ。前者だけで通すと、リスク判定の誤りがそのまま事故になる。</li>
+<li><strong>見逃しとノイズを別々に数える。</strong> 検出したバグの割合と、問題のないPRへの余計な指摘を分けて記録する。解決されたコメントの割合は信頼の手がかりになるが、見逃しは測れない。</li>
+<li><strong>テストの検出力もレビュー対象にする。</strong> エージェントがテストを書く量が増えるほど、「壊れたら本当に落ちるか」を確かめる価値が上がる。</li>
+<li><strong>評価する側を、評価される側から離す。</strong> 同じモデル・同じ指示で生成と評価を行うと、同じ盲点を共有しやすい。制度の話ほど大げさでなくても、評価者の選び方と結果の扱いを先に決めておく。</li>
+</ul>
+<h2>残る問い</h2>
+<ul>
+<li>Meeshoの捕捉率、解決率、自動承認後の障害率はどの程度か。記事は数値を示していない。</li>
+<li>リスク判定はどんな基準で行い、誤って低リスクと判定したPRをどう見つけるのか。</li>
+<li>独立評価者の制度は実際にどの国で、どの範囲で法制化されるのか。Anthropicは2027年の立法を求めている。</li>
+</ul>
+<h2>出典</h2>
+<ul>
+<li>OpenAI, "How Meesho lets AI clear low-risk pull requests"（2026-12-15）: <a href="https://openai.com/business/customer-stories/meesho-code-review-codex/">https://openai.com/business/customer-stories/meesho-code-review-codex/</a></li>
+<li>Anthropic, "Policy principles for embedding independent evaluators in frontier AI companies"（2026-12-15）: <a href="https://www.anthropic.com/news/policy-principles-embedded-evaluators">https://www.anthropic.com/news/policy-principles-embedded-evaluators</a></li>
+<li>Google Developers Blog, "Tuning evaluation metrics to your agent's domain"（2026-12-14）: <a href="https://developers.googleblog.com/tuning-evaluation-metrics-to-your-agents-domain/">https://developers.googleblog.com/tuning-evaluation-metrics-to-your-agents-domain/</a></li>
+<li>非公開KB内の関連マップ: コーディングエージェントのレビュー容量、評価とレビューの信頼性（いずれも上記一次資料のsource noteから編纂）</li>
+</ul>
+<footer><p>この読み物は公開された一次資料のみを根拠にしています。推論の節は編者の解釈です。</p></footer>
+</main></body></html>
