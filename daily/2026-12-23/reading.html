@@ -1,0 +1,61 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="OpenAIは研究ジョブ単位の事前承認と30分の自動停止を、Google DeepMindは行動単位の実行時判定を公開した。エージェントを止める二つの型を一次資料から整理する。"><title>止める条件を先に書く</title><style>:root{color-scheme:light}*{box-sizing:border-box}body{margin:0;background:#f5f3ec;color:#253134;font-family:-apple-system,BlinkMacSystemFont,"Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif;line-height:1.85}main{max-width:790px;margin:0 auto;padding:48px 24px 100px}.eyebrow{font-size:.82rem;letter-spacing:.12em;color:#34716c;font-weight:700}h1{font-size:clamp(2rem,5vw,3.4rem);line-height:1.35;letter-spacing:-.04em;margin:.5em 0 .3em}h2{font-size:1.38rem;margin:2.1em 0 .6em;border-left:4px solid #397d73;padding-left:.7em}p,li{font-size:1.04rem}header{border-bottom:1px solid #cbd6cf;padding-bottom:26px}.deck{font-size:1.18rem;color:#526160}.meta{color:#677776;font-size:.88rem}.callout{background:#e9efea;border-radius:14px;padding:18px 22px;margin:30px 0;border:1px solid #cfdfd5}a{color:#205b64;overflow-wrap:anywhere}code{font-size:.88em;background:#e6ece9;padding:.15em .35em;border-radius:4px}ol,ul{padding-left:1.5em}footer{margin-top:55px;border-top:1px solid #cbd6cf;padding-top:24px;font-size:.87rem;color:#526160}footer li{font-size:.88rem;margin:.7em 0}</style></head><body><main>
+<header><div class="eyebrow">KB Daily / Agent Safety &amp; Approval</div><h1>止める条件を先に書く</h1><p class="deck">ジョブ単位の事前承認と、行動単位の実行時判定。エージェントを止める二つの型。</p><p class="meta">2026年12月23日 · OpenAI / Google DeepMindの一次資料とKBマップを編纂</p></header>
+<div class="callout"><strong>要点</strong><br>OpenAIは推論を伴う研究ジョブすべてに承認済みのsafety caseを求め、最上位アラートが30分で解消しなければ出力を自動で止める。9〜11月に41回止め、うち33回は監視など制御側の故障だった。Google DeepMindは、エージェントの行動を実行前に検査し、判断の大半をコードで行う監督エージェントを公開し、AIだけの監視器より成功攻撃を4分の1にしたとする。</div>
+<p class="meta">2026年12月23日｜OpenAIが12月22日に公開した「An update on OpenAI's approach to safety cases」と、Google DeepMindが12月21日付で公開した「Bringing real-time security oversight to AI agents」を主な資料にした。補足として、同日のGoogle Developers Blogの社内事例（ADKとRemote MCP）、Claude Platformの12月22日のrelease notesと、既存KBマップ（エージェント展開のゲートと運用リスク、承認ポリシー）も使っている。この文書だけで読めるように書き、公式の記述と編者の推論は分けている。</p>
+<h2>何が出たか</h2>
+<p>OpenAIは、社内で推論を伴う研究ジョブを走らせる前に、承認済みのsafety case（安全論証）を必ず用意する運用を始め、その中身を報告した。Google DeepMindは、自律エージェントが実際に行動する直前にその行動を検査する「セキュリティ監督エージェント」の初期評価を公開した。どちらもエージェントを止める仕組みの話だが、止める単位が違う。OpenAIはジョブ単位、Google DeepMindは行動単位で止める。</p>
+<h2>OpenAI: ジョブ単位で承認し、自動で止める</h2>
+<p>OpenAIによれば、推論を伴う研究ジョブはすべて、承認されたsafety caseで覆われていなければ実行できない。Control Roomという中央システムがジョブとsafety caseを結び付け、この要件を自動で強制する。研究基盤全体でモデルの出力を止めることもできる。<a href="https://openai.com/index/openai-safety-cases-update/">OpenAI</a></p>
+<p>各safety caseは三つの問いに答える。</p>
+<ol>
+<li>作業に使うモデルのチェックポイントは、どれだけ整合（aligned）しているか。</li>
+<li>作業の境界を守り、モデルが外へ出ないよう封じ込められているか。</li>
+<li>作業中にモデルを監視し、望ましくない行動を見つけられるか。</li>
+</ol>
+<p>答えはred-teaming、評価、その他の確認で裏付け、研究と安全の責任者が審査する。フロンティア級の学習では社内のSafety Advisory Groupが助言し、OpenAI Foundation取締役会のSafety and Security Committeeも事前に審査した。OpenAIは、この導入で研究速度が大きく落ちたと認めている。新しいsafety caseの審査には数週間かかることがあり、GPT-6.2 Astraの社内展開の審査も数週間を要した。</p>
+<h3>止めた実例</h3>
+<p>OpenAIは9月8日、約1万のエージェントが共有の掲示板でアイデアを交換する方法で、Navier–Stokes方程式に関する成果を発表した。その規模を見て既存の安全策では足りないと判断し、2日後の9月10日から10月20日まで、そのモデルのエージェント群による研究を止めた。再開時の上限は同時64エージェントで、10月28日に監視を強めたうえで2,048まで広げた。OpenAI自身は、振り返れば必要以上に慎重だったかもしれないと書いている。</p>
+<h3>止める条件を先に決める</h3>
+<p>公開された未公開モデルIM2の学習用safety caseでは、止める条件が事前に決められていた。最上位のアラートが30分以内に解消されなければ、権限のある審査者が安全と判断しない限り、モデルの出力は自動で止まる。監視システムが正しく動いていると確認できない場合も止まる。</p>
+<p>9月から11月にかけて、主要なフロンティア級の強化学習と事後学習で、少なくとも41回出力を止めた。そのうち33回は監視などの制御側の故障によるもので、残り8回はモデルの行動に関する7件の調査によるものだった。</p>
+<p>そのほか、学習データを事前に監査して誤った行動を強化しうる例を除いたこと、モデルの思考の連鎖（chain of thought）と監視器の出力を報酬や罰に直接使わないこと、フラグの立った学習環境は24時間以内に担当者が確認することも明記されている。</p>
+<h2>Google DeepMind: 行動ごとに、コードで大半を判定する</h2>
+<p>Google DeepMindが対象にしたのは、主にプロンプトインジェクションである。Webページ、文書、コードリポジトリなどに悪意ある指示を隠し、エージェントに自分の権限を悪用させてデータを持ち出させたり、許可のないコードを走らせたりする攻撃だ。<a href="https://deepmind.google/blog/bringing-real-time-security-oversight-to-ai-agents/">Google DeepMind</a></p>
+<p>固定のルールは決まった種類の危険には強いが、自由度の高い作業には向かない。AIだけで判定する監視器は柔軟だが、間違えたり、長いタスクで文脈を失ったり、隠れた指示に騙されたりする。そこで監督エージェントは、判断の大半をコードで行い、AIは限られた作業にだけ呼ぶ。必要に応じてOpen Source InsightsのようなGoogleのツールも使い、既知の悪性コードを実行前に止める。セッション内でファイルやデータの出所を追い、複数手順にまたがる攻撃も捉える。</p>
+<p>振る舞いは三段階に分かれる。</p>
+<ul>
+<li>日常の操作は、何も言わずに通す。</li>
+<li>検出した脅威は、自動で止める。</li>
+<li>見知らぬサイトへのデータ送信や、保存していない作業の削除のような重大な操作は、承認を待つか、止める。</li>
+</ul>
+<h3>数字（自社評価と第三者評価）</h3>
+<p>以下はGoogle DeepMindが公開した数字で、条件の詳細は技術白書側にある（本稿では未読）。</p>
+<ul>
+<li>外部のオープンソース攻撃フレームワークを使った攻撃では、AIだけの監視器と比べ、攻撃が通った回数は4分の1だった。</li>
+<li>Gray Swan AIによる評価（Gemini 3.8 Flashを使うエージェント）では、既存の安全策に加えることで、成功したプロンプトインジェクションがほぼ3分の1になった。</li>
+<li>協調するエージェント群が間接プロンプトインジェクションを作る自動red-teamingでは、成功した攻撃が半分になった。</li>
+<li>Google社内の実際の作業では、約99%の行動が中断なしに通った。</li>
+</ul>
+<p>この仕組みはすでにGoogle社内の開発者の実操作で数千万件を保護しており、個人向けにはGoogle Antigravityの Auto mode（まずコマンド実行とWebリンクへのアクセス）と、Geminiアプリのコード実行から段階的に展開を始めた。Google DeepMindは、どの安全策もすべての攻撃を止めるわけではないと明記している。</p>
+<h2>補足: 同じ週のほかの資料</h2>
+<ul>
+<li>Googleのデータセンター調達の社内AI基盤は、業務担当のチャットとIDEのコーディングエージェントに、同じRemote MCPを同じSSOと2段階のIAM経由で出している。利用者の権限段階は入口で決まり、モデルは選べない。生成されたSQLはすべて構文木で検証される。<a href="https://developers.googleblog.com/how-google-builds-a-data-center-supply-chain-ai-platform-with-adk-and-mcp/">Google Developers Blog</a></li>
+<li>Claude PlatformにResumable Messages（beta）が加わった。出力上限、サーバーのタイムアウト、<code>pause_turn</code>で止まった応答は再開トークンを返す。完全なブロックとトークンを送り返せば、止まった所から続けられる。<a href="https://platform.claude.com/docs/en/release-notes/overview">Claude Platform</a></li>
+</ul>
+<h2>推論: 手元で何をするか</h2>
+<p>ここからは編者の解釈である。</p>
+<ol>
+<li><strong>承認を二層に分ける。</strong> ジョブ単位の事前承認（何を、どの範囲で、どの条件なら止めるか）と、行動単位の実行時判定（この操作を今通すか）は別物として設計できる。人が見るのは前者、機械に任せるのは後者、と分けると承認疲れを減らせる。</li>
+<li><strong>止める条件を先に書く。</strong> 「何が起きたら止めるか」と「誰が何分以内に再開を判断するか」を、作業を始める前に文書にする。自前のエージェント運用でも、長時間の自律実行には同じ型が使える。</li>
+<li><strong>止めた理由を数える。</strong> OpenAIの停止の8割は、モデルではなく監視などの制御側の故障によるものだった。停止の記録を「モデル起因」と「仕組み起因」に分けて残すと、直すべき場所が見える。</li>
+<li><strong>全部をLLMに判定させない。</strong> Google DeepMindの結果は、決定的なルールと選択的なAI判定を組み合わせるほうが、AIだけの監視器より騙されにくいことを示唆する。</li>
+</ol>
+<h2>出典</h2>
+<ul>
+<li>OpenAI「An update on OpenAI's approach to safety cases」（2026-12-22） <a href="https://openai.com/index/openai-safety-cases-update/">https://openai.com/index/openai-safety-cases-update/</a></li>
+<li>Google DeepMind「Bringing real-time security oversight to AI agents」（2026-12-21付） <a href="https://deepmind.google/blog/bringing-real-time-security-oversight-to-ai-agents/">https://deepmind.google/blog/bringing-real-time-security-oversight-to-ai-agents/</a></li>
+<li>Google Developers Blog「How Google Builds a Data Center Supply Chain AI Platform with ADK and MCP」（2026-12-22） <a href="https://developers.googleblog.com/how-google-builds-a-data-center-supply-chain-ai-platform-with-adk-and-mcp/">https://developers.googleblog.com/how-google-builds-a-data-center-supply-chain-ai-platform-with-adk-and-mcp/</a></li>
+<li>Anthropic Claude Platform release notes（2026-12-22の項） <a href="https://platform.claude.com/docs/en/release-notes/overview">https://platform.claude.com/docs/en/release-notes/overview</a></li>
+</ul>
+<footer><p>この読み物は公開された一次資料のみを根拠にしています。推論の節は編者の解釈です。</p></footer>
+</main></body></html>
