@@ -1,0 +1,67 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Claude CodeのProjects同士が承認つきでメッセージを送り合えるようになった。作者自身の使い方と公式ガイドを突き合わせ、cloudへ寄せるときに何を確かめるかを整理する。"><title>セッションを回す人から、プロジェクトを並べる人へ</title><style>:root{color-scheme:light}*{box-sizing:border-box}body{margin:0;background:#f5f3ec;color:#253134;font-family:-apple-system,BlinkMacSystemFont,"Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif;line-height:1.85}main{max-width:790px;margin:0 auto;padding:48px 24px 100px}.eyebrow{font-size:.82rem;letter-spacing:.12em;color:#34716c;font-weight:700}h1{font-size:clamp(2rem,5vw,3.4rem);line-height:1.35;letter-spacing:-.04em;margin:.5em 0 .3em}h2{font-size:1.38rem;margin:2.1em 0 .6em;border-left:4px solid #397d73;padding-left:.7em}p,li{font-size:1.04rem}header{border-bottom:1px solid #cbd6cf;padding-bottom:26px}.deck{font-size:1.18rem;color:#526160}.meta{color:#677776;font-size:.88rem}.callout{background:#e9efea;border-radius:14px;padding:18px 22px;margin:30px 0;border:1px solid #cfdfd5}a{color:#205b64;overflow-wrap:anywhere}code{font-size:.88em;background:#e6ece9;padding:.15em .35em;border-radius:4px}ol,ul{padding-left:1.5em}footer{margin-top:55px;border-top:1px solid #cbd6cf;padding-top:24px;font-size:.87rem;color:#526160}footer li{font-size:.88rem;margin:.7em 0}</style></head><body><main>
+<header><div class="eyebrow">KB Daily / Coding Agent Harness</div><h1>セッションを回す人から、プロジェクトを並べる人へ</h1><p class="deck">Projects同士の通信と、作者自身の使い方から読む、Claude Codeの運用単位の変化。</p><p class="meta">2026年12月24日 · Anthropicの一次資料とKBマップを編纂</p></header>
+<div class="callout"><strong>要点</strong><br>Claude CodeのProjectsで、あるプロジェクトのClaudeが別プロジェクトへ決定の伝達・質問・作業の引き渡しを送れるようになった（Pro/Max/Ultraのベータ）。初回は本文を見せて「今回だけ／常に許可／拒否」を選ばせる。作者は作業の95%をProjectsで行うと書いたが、cloudのthreadはリポジトリのdeny ruleやhookを読まないため、検証手段とCIの比重が上がる。</div>
+<p class="meta">2026年12月24日｜Claude changelogの「Projects can now message each other」（2026年12月22日）と、Claude Codeのドキュメント「Let Claude coordinate ongoing work with Projects」（12月23日更新）を主な資料にした。補足として、Claude Codeの作者Boris Chernyが12月23日にXで公開した自身の使い方の投稿（本文は要約のみで引用しない）、Anthropicの公式ガイド「Rethinking Claude Code best practices」（12月16日）、既存KBマップ（コーディングエージェントのharnessパターン、承認ポリシー）を使っている。</p>
+<h2>何が出たか</h2>
+<p>Claude CodeのProjectsで、あるプロジェクトのClaudeが、同じ利用者の別プロジェクトのClaudeへメッセージを送れるようになった。決定を伝える、質問する、作業を引き渡す、の三つが想定されている。返信は送信元の会話に戻る。Pro、Max、Ultraプランのベータで、ベータ中に仕様が変わり得ると明記されている。<a href="https://claude.com/changelog/projects-can-message-each-other">Claude changelog</a></p>
+<p>翌23日、Claude Codeの作者は、自分の作業の95%をProjectsで、残り5%をSlackのClaude Tagで行い、ターミナルのCLIはほとんど使わなくなったと書いた。二つを並べると、Claude Codeの使い方の単位が「人が一つずつ回すセッション」から「人が並べて見守るプロジェクト」へ移りつつあることが見える。</p>
+<h2>Projectsとは何か</h2>
+<p>ドキュメントによれば、プロジェクトは一つの長く続く会話で、Claudeはそこで「Project coordinator」として振る舞う。利用者が送った依頼から、どれを独立した作業（thread）にするかを決め、各threadの状態を追う。threadは別々のセッションで、それぞれ自分のコンテキストを持ち、終わると会話へ報告する。cloudのthreadは自分のブランチで作業し、必要ならプルリクエストを開く。<a href="https://code.claude.com/docs/en/claude-projects">Claude Code Docs</a></p>
+<p>threadが最初から持つものも決まっている。</p>
+<ul>
+<li>プロジェクトのリポジトリとファイル、プロジェクトの指示とメモリ。</li>
+<li>各リポジトリの <code>CLAUDE.md</code>。ただしリポジトリの <code>.mcp.json</code> のサーバーや、<code>.claude/settings.json</code> のhook・権限ルール・環境変数は読まない。</li>
+<li>claude.aiアカウントのコネクタのうち、環境のネットワーク設定が許すもの。</li>
+</ul>
+<p>Overviewという画面では、threadが「レビュー待ち」「あなた待ち」「実行中」などの状態ごとに並び、利用者は必要なthreadだけを開いて指示を出したり止めたりできる。</p>
+<h3>制約</h3>
+<p>ドキュメントの制約欄には、運用に効く点がいくつか書かれている。</p>
+<ul>
+<li>Projectsはclaude.ai/code、デスクトップアプリ、モバイルアプリで使える。ターミナルのCLI、VS Code拡張、JetBrainsプラグインでは使えない。</li>
+<li>プロジェクトは一人の利用者のもので、他人と共有できない。threadを別のプロジェクトへ移すことも、二つのプロジェクトを統合することもできない。</li>
+<li>cloudのthreadのサンドボックスはターンの合間に止まり、再開できない場合は新しいcloneから続く。このとき未コミットの変更は失われ得る。ドキュメントは、長い作業では途中経過をコミットしてpushするよう頼むことを勧めている。</li>
+<li>プロジェクトは単一のセッションより利用枠を早く使う。実行中のthread、coordinatorの会話、プルリクエストを見張るthreadがそれぞれ枠を消費する。</li>
+</ul>
+<h2>プロジェクト間のメッセージと承認</h2>
+<p>プロジェクトの会話で、送り先のプロジェクト名と内容を書けば送れる。ドキュメントの例は「Payments APIプロジェクトに、v2エンドポイントが公開されたと伝えて」「このスタックトレースをMobile appプロジェクトに送って、修正を頼んで」などである。<a href="https://code.claude.com/docs/en/claude-projects#message-another-project">Claude Code Docs</a></p>
+<p>あるプロジェクトへ初めて送るとき、Claudeは本文を見せて確認を求める。選択肢は三つある。</p>
+<ol>
+<li><strong>Allow once</strong>: このメッセージだけ送る。</li>
+<li><strong>Always allow</strong>: 送ったうえで、以後この二つのプロジェクトは確認なしにメッセージを送り合える。</li>
+<li><strong>Deny</strong>: 送らない。</li>
+</ol>
+<p>止めたいときは、プロジェクト設定のGeneralで「Let this project and other projects message each other」をオフにする。オフにすると、そのプロジェクトのAlways allowの選択も消える。</p>
+<p>これは、ツール実行の承認でよく使われる「今回だけ／常に許可」の型を、エージェント同士の通信路に当てたものと読める。</p>
+<h2>作者の使い方: 12項目の要点</h2>
+<p>作者の投稿は12項目に分かれている。ここでは要点だけを短くまとめる（個人の実践報告で、効果の数値は示されていない）。</p>
+<ul>
+<li><strong>cloudで実行する。</strong> 以前はターミナルのタブを並べ、同じリポジトリを何度もcheckoutして切り替えていた。半年前にすべてcloudへ移し、ノートPCを開けておく必要や、worktreeの掃除、並列ビルドによるクラッシュから解放されたという。手元の作業はネットワークやディスクの調査など、本当にローカルでしかできないものに限る。</li>
+<li><strong>大きなタスクを渡す。</strong> 数個のプロジェクトを並行させ、それぞれに「ローカルのegressプロキシを作る」ような大きな仕事を渡す。Claudeがsubagentを編成し、助けが必要なときだけ戻ってくる。</li>
+<li><strong>確かめる手段を先に渡す。</strong> iOSシミュレータ、ブラウザ拡張、Dockerでのサービス起動など、Claudeが自分の作業を端から端まで試せる環境を用意する。手順は「verify」という名前のスキルにまとめ、リポジトリの <code>.claude/skills/</code> に置く。</li>
+<li><strong>承認はauto modeに任せる。</strong> 別のClaudeがツール呼び出しの可否を判定する。誤って止めた操作は <code>/permissions</code> で今回だけ、または以後ずっと許可できる。</li>
+<li><strong>保守はroutinesにする。</strong> 不要コードの削除、fuzzing、終わった実験の後始末、不安定なテストの修正、CIの高速化、バンドルの縮小、ドキュメントの更新を定期実行する。</li>
+<li><strong>指示は同僚に頼むように。</strong> 手順を列挙するより、「CIのデータを使って、不安定なテストの根本原因を全部直して。毎週やって」のように目的と範囲を伝える。</li>
+<li><strong>原則をリポジトリに書く。</strong> <code>docs/PRODUCT.md</code>、<code>docs/DESIGN.md</code>、<code>docs/SECURITY.md</code> に製品・設計の原則と脅威モデルを書く。脅威モデルがないとClaudeは最悪を想定して保守的になりすぎる、と作者は書いている。</li>
+<li><strong>レビューも任せる。</strong> Anthropic社内では、コードレビュー、プルリクエストを通すための修正作業、承認の多くをClaudeが行っているという。</li>
+</ul>
+<h2>公式ガイドとの突き合わせ</h2>
+<p>作者の運用は、Anthropicが12月16日に出した公式ガイドとおおむね重なる。ガイドは、人がループの中で「誘導・承認・拒否・確認・起動」をすべて担う形はもう続かないとし、その役割をモデル、Claude Code、実行環境のどれかに移すよう勧めている。承認はauto mode、取り返せない操作だけはdeny rule、確認はテストとCIと別セッションのレビュー、起動はProjectsのcoordinatorが担う。</p>
+<p>ただしガイドは、cloudのthreadがリポジトリの <code>.claude/settings.json</code>（deny ruleやhook）を読まないことも指摘している。これはProjectsのドキュメントの記述とも一致する。作業をcloudへ寄せるほど、手元の設定で止めていたものは止まらなくなり、CIとレビューが最後の防衛線になる。</p>
+<h2>推論: 手元で何をするか</h2>
+<p>ここからは編者の解釈である。</p>
+<ol>
+<li><strong>verifyスキルを1本置く。</strong> Projectsでもローカルでも、Claudeが自分の変更を端から端まで試す手順を一つのスキルにしておくと、大きなタスクを渡しても結果を信じやすくなる。</li>
+<li><strong>cloudへ移す前に、手元で止めていたものを洗い出す。</strong> deny ruleやhookで止めていた操作（秘密の読み取り、強制push、mergeなど）は、cloudのthreadでは効かない。CIのブランチ保護やレビュー必須の設定に移せるかを先に確かめる。</li>
+<li><strong>Always allowは組を絞る。</strong> プロジェクト間の常時許可は便利だが、片方の誤った指示がもう片方へそのまま届く経路も常に開く。最初はAllow onceで運用し、往復が多い組だけを常時許可にする。</li>
+<li><strong>未コミットの変更を残さない。</strong> サンドボックスが再開できないと未コミットの変更が失われ得るため、長い作業では区切りごとのコミットとpushをプロジェクトの指示に書いておく。</li>
+<li><strong>利用枠を見る。</strong> プロジェクトはセッションより早く枠を使う。プロジェクト設定のUsageで、どのthreadとcoordinatorの会話がどれだけ使ったかを定期的に確かめる。</li>
+</ol>
+<h2>資料</h2>
+<ul>
+<li>Claude changelog「Projects can now message each other」（2026-12-22）: <a href="https://claude.com/changelog/projects-can-message-each-other">https://claude.com/changelog/projects-can-message-each-other</a></li>
+<li>Claude Code Docs「Let Claude coordinate ongoing work with Projects」（2026-12-23更新）: <a href="https://code.claude.com/docs/en/claude-projects">https://code.claude.com/docs/en/claude-projects</a></li>
+<li>Anthropic「Rethinking Claude Code best practices」（2026-12-16）: <a href="https://claude.dev/blog/rethinking-claude-code-best-practices/">https://claude.dev/blog/rethinking-claude-code-best-practices/</a></li>
+<li>Boris Cherny（Claude Code作者）のX投稿（2026-12-23）。本稿では要約のみ使用。</li>
+</ul>
+<footer><p>この読み物は公開された一次資料のみを根拠にしています。推論の節は編者の解釈です。</p></footer>
+</main></body></html>
