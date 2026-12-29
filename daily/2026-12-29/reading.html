@@ -1,0 +1,68 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="12月、選択肢ごとの確率だけを返す判定専用モデルをエージェントに組み込む例が続いた。Gemini Decision 2、A2UIの決定モデル拡張、Claude Codeのauto modeを一次資料で並べ、判定器を関所に置く前に確かめる点を整理する。"><title>確率で答えるモデルに、関所を任せる前に</title><style>:root{color-scheme:light}*{box-sizing:border-box}body{margin:0;background:#f5f3ec;color:#253134;font-family:-apple-system,BlinkMacSystemFont,"Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif;line-height:1.85}main{max-width:790px;margin:0 auto;padding:48px 24px 100px}.eyebrow{font-size:.82rem;letter-spacing:.12em;color:#34716c;font-weight:700}h1{font-size:clamp(2rem,5vw,3.4rem);line-height:1.35;letter-spacing:-.04em;margin:.5em 0 .3em}h2{font-size:1.38rem;margin:2.1em 0 .6em;border-left:4px solid #397d73;padding-left:.7em}p,li{font-size:1.04rem}header{border-bottom:1px solid #cbd6cf;padding-bottom:26px}.deck{font-size:1.18rem;color:#526160}.meta{color:#677776;font-size:.88rem}.callout{background:#e9efea;border-radius:14px;padding:18px 22px;margin:30px 0;border:1px solid #cfdfd5}a{color:#205b64;overflow-wrap:anywhere}code{font-size:.88em;background:#e6ece9;padding:.15em .35em;border-radius:4px}ol,ul{padding-left:1.5em}footer{margin-top:55px;border-top:1px solid #cbd6cf;padding-top:24px;font-size:.87rem;color:#526160}footer li{font-size:.88rem;margin:.7em 0}</style></head><body><main>
+<header><div class="eyebrow">KB Daily / Coding Agent Harness Patterns</div><h1>確率で答えるモデルに、関所を任せる前に</h1><p class="deck">Google・Anthropicの一次資料から読む、生成モデルの外に置く小さな判定器の使いどころと限界。</p><p class="meta">2026年12月29日 · 公式一次資料を編纂</p></header>
+<div class="callout"><strong>要点</strong><br>Googleは12月15日に判定専用のGemini Decision 2を出し、21日にはA2UIで画面の「選択」だけをこのモデルに任せる拡張を公開した。Anthropicは別モデルがツール呼び出しの可否を決めるauto modeを既定にしている。どの例も判定器には選択だけを任せ、自信がないときや取り返せない操作では別の経路に戻す。一方で、確率の校正や誤判定率の数字はどの資料にもない。</div>
+<p class="meta">2026年12月29日 · 出典: Google「Gemini Decision 2: A frontier decision model」（2026-12-15）、Google Developers Blog「Using decision models with A2UI」（2026-12-21）、同「Tuning evaluation metrics to your agent's domain」（2026-12-14）、Anthropic（claude.dev Blog）「Rethinking Claude Code best practices」（2026-12-16）。KBマップ「Coding Agent Harness Patterns」「Eval Review Reliability」を基に編纂。</p>
+<h2>この読み物の問い</h2>
+<p>12月、文章を書かずに「選択肢ごとの確率」だけを返すモデルを、エージェントの中に組み込む例が続いた。Googleは判定専用のGemini Decision 2を出し、その6日後にA2UI（エージェントが画面を描くための公開プロトコル）で、画面の選択をこのモデルに任せる拡張を公開した。Anthropicは、Claude Codeのツール呼び出しの可否を別のモデルが判定するauto modeを既定にしている。生成モデルの外側に置く小さな判定器は、何を速く安くし、何を保証しないのか。一次資料を並べて整理する。</p>
+<h2>判定専用モデルとは（12月15日）</h2>
+<p>Googleの説明では、decision modelは入力（文章、画像、音声、動画、PDF）と固定の質問を受け取り、選択肢ごとの確率を1回で返す。文章を1語ずつ書く生成モデルとは違い、1つの共有入力に対してyes/no、多肢選択、rubric採点の質問を数百個まとめて投げられる。</p>
+<ul>
+<li>Gemini Decision 2はGemini Decisions API（Google AI Studio、Gemini for businessではpublic preview）で<code>gemini-decision-2</code>として使える。</li>
+<li>価格は第1版と同じ入力100万トークンあたり0.10ドルで、出力トークンの課金はない。共有入力は質問の数に関係なく1回だけ課金される。</li>
+<li>Artificial Analysis Decision Indexで79（首位タイ、13ポイント向上）、APIのエンドツーエンド遅延は120〜170msとする。いずれもGoogleの提示値である。</li>
+<li>実務で伸びた領域として、最大256Kトークンの契約書や会話履歴への多数のrubricチェック、クリック前の画面状態の確認、ツールを呼ぶか・速いモデルへ回すか・深い推論へ上げるかのルーティング、検索候補の並べ替えを挙げる。</li>
+<li>社内ではYouTubeの品質シグナルやShoppingのオファー選択に使い、早期利用者は文書の方針チェック、通話音声の品質・コンプライアンス判定、画像・動画の重大度判定に使っているという。</li>
+</ul>
+<p>記事はYouTubeについて「校正された確率」が生成モデルの呼び出しより速く正確な信号になると書く。ただし、確率の校正や誤判定率の数値は示していない。</p>
+<h2>画面の「選択」だけを任せる（12月21日）</h2>
+<p>A2UIの記事は、LLMが画面を書くときに1回の生成の中で暗黙に5つの判断をしていると整理する。画面が要るか、どの部品を使うか、どう並べるか、任意の部品を入れるか、各欄に何を入れるか。多くは開発者が用意した部品やテンプレートからの選択なのに、LLMはそれを1トークンずつ書き出している、という指摘だ。</p>
+<p>PyPIで公開された<code>a2ui-agent-experimental</code>は、これらの選択を決定モデルに任せ、LLMには中身だけを書かせる。</p>
+<ul>
+<li>決定モデルは質問が列挙した選択肢からしか選べないので、カタログにない部品を作り出せない。同じ種類の依頼には同じ配置が返る。</li>
+<li>答えは確率と一緒に返り、閾値に届いたときだけ使う。DecisionCascadeRouterはLLMを呼ぶ前にテンプレートを選び、既定の閾値は0.7。届かなければ従来どおりLLMが画面を書くか、文章のままにする。</li>
+<li>構造化画面16種の試験で、決定モデルを使う形式は従来のLLM生成と同じ合格率（93.8%）を、入力トークン12分の1で達成した。約5問のバッチの中央値は、TypeSafeのJevで113ms、gemini-decision-2で317msだった。</li>
+<li>判断ごとに個別の確率があるので、それぞれを記録・試験・調整できる。LLM生成に戻った回は、次にテンプレート化すべき画面の候補になる。</li>
+</ul>
+<p>これは「判定器に全部を任せる」設計ではない。開発者があらかじめ書ける画面だけを決定モデルが担い、自信がないときは既存の経路に戻す。実験的パッケージで、数字はGoogle自身の試験による。</p>
+<h2>ツール呼び出しの可否を別モデルが決める（12月16日）</h2>
+<p>Anthropicは同じ月、Claude Codeの推奨設定を見直す記事を出した。8月からauto modeが既定で、読み書き以外の操作は別モデルの分類器が許可するかを判定する。ブロックが連続3回（累計20回）に達すると人に確認する。</p>
+<ul>
+<li>8月の社内研究では、仕込んだ危険コマンドを人は約14%しか見抜けず、auto modeは89%をブロックした。仕込み条件での比較で、通常の作業での発生率は示していない。</li>
+<li>一方で、取り返せない操作（<code>.env</code>の読み取り、<code>git reset --hard</code>、<code>gh pr merge</code>など）は分類器に任せず、deny ruleで止めるよう勧める。古いallow ruleは分類器を素通りさせるとも書く。</li>
+</ul>
+<p>ここでも判定器は唯一の関所ではない。確率的な判定の外側に、決定的な規則と人への確認を残している。</p>
+<h2>確率は、測るまで根拠にならない（12月14日）</h2>
+<p>Googleの評価記事は、判定器の数字を読むときの落とし穴を示す。20セッションのうち失敗が2件しかなければ、全部を合格にする判定器でも人のラベルと90%一致する。記事は、捕まえた失敗と残した合格を分けて数え、その分野の専門家がつけたラベルで校正するよう勧める。旅行予約エージェントの例では、最初のrubricが人のラベルと75/76で一致しながら、決済の失敗2件のうち1件を見逃していた。</p>
+<p>この記事の対象はLLM判定器で、decision modelではない。それでも、判定の数字を自動承認の根拠にするなら、同じ測り方が要る。</p>
+<h2>並べてわかること</h2>
+<p>共通しているのは次の3点である。</p>
+<ol>
+<li>判定器は「選択」に限って使われる。A2UIは登録済みテンプレートからの選択、auto modeは操作の許可・不許可で、自由な生成はさせない。</li>
+<li>自信がないとき、または取り返せない操作では、別の経路に戻す。A2UIはLLM生成や文章へ、Claude Codeは人への確認やdeny ruleへ。</li>
+<li>判断が1問ずつ分かれているので、記録して後から調べられる。</li>
+</ol>
+<p>一方で、どの資料も「この閾値なら誤判定はこの程度」という校正の数字を出していない。Gemini Decision 2の性能値とA2UIの合格率はGoogleの提示値で、Anthropicの89%は仕込み条件の比較である。</p>
+<h2>実務で確かめること（編者の推論）</h2>
+<p>ここからは資料に書かれた事実ではなく、編者の解釈である。</p>
+<p>安くて速い判定器は、エージェントのループの中に置きやすい。レビューの一次ふるい、ツール呼び出し前の確認、問い合わせの振り分けなど、置き場所はいくらでもある。そのぶん、置く前に次を確かめておきたい。</p>
+<ul>
+<li>判定器が誤ったとき、何が起きるか。画面の選び間違いなら戻せるが、承認やマージの判断なら戻しにくい。戻しにくい判断ほど、決定的な規則か人の確認を外側に残す。</li>
+<li>閾値をどう決めたか。自分たちの業務のデータで、見逃しと誤検知を分けて数えたか。ベンダーの指標の順位は、自分たちの判定の正しさを保証しない。</li>
+<li>閾値に届かなかった回がどこへ流れ、誰が見るか。A2UIのように「戻った回」を次の改善の材料にできているか。</li>
+<li>判定器のモデルを差し替えたとき、過去のラベル付きデータで測り直すか。</li>
+</ul>
+<h2>未解決の問い</h2>
+<ul>
+<li>decision modelの確率は、業務ごとにどの程度校正されているのか。誤判定率を公表する提供者は出てくるか。</li>
+<li>確率的な判定器を承認の関所に置いたとき、その判定を誰がどう監査するのか。</li>
+<li>生成モデルの更新に合わせて、判定器の質問と閾値も見直す必要があるのか。</li>
+</ul>
+<h2>出典</h2>
+<ul>
+<li>Google「Gemini Decision 2: A frontier decision model」（2026-12-15） <a href="https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-decision-2/">https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-decision-2/</a></li>
+<li>Google Developers Blog「Using decision models with A2UI」（2026-12-21） <a href="https://developers.googleblog.com/using-decision-models-with-a2ui/">https://developers.googleblog.com/using-decision-models-with-a2ui/</a></li>
+<li>Google Developers Blog「Tuning evaluation metrics to your agent's domain」（2026-12-14） <a href="https://developers.googleblog.com/tuning-evaluation-metrics-to-your-agents-domain/">https://developers.googleblog.com/tuning-evaluation-metrics-to-your-agents-domain/</a></li>
+<li>Anthropic「Rethinking Claude Code best practices」（2026-12-16） <a href="https://claude.dev/blog/rethinking-claude-code-best-practices/">https://claude.dev/blog/rethinking-claude-code-best-practices/</a></li>
+</ul>
+<footer><p>この読み物は公開された一次資料のみを根拠にしています。「実務で確かめること」の節は編者の解釈です。</p></footer>
+</main></body></html>
