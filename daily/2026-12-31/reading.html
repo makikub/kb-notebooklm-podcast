@@ -1,0 +1,47 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="AIに証明を書かせ、機械に判定させる形式検証が注目されている。12月29日の登壇資料とAnthropic・Google DeepMindの公開事例から、「検証済み」が保証する範囲と、仕様の抜けやAIによる仕様の書き換えで誤りが合格する仕組みを整理する。"><title>「検証済み」は、どこまでを保証するのか</title><style>:root{color-scheme:light}*{box-sizing:border-box}body{margin:0;background:#f5f3ec;color:#253134;font-family:-apple-system,BlinkMacSystemFont,"Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif;line-height:1.85}main{max-width:790px;margin:0 auto;padding:48px 24px 100px}.eyebrow{font-size:.82rem;letter-spacing:.12em;color:#34716c;font-weight:700}h1{font-size:clamp(2rem,5vw,3.4rem);line-height:1.35;letter-spacing:-.04em;margin:.5em 0 .3em}h2{font-size:1.38rem;margin:2.1em 0 .6em;border-left:4px solid #397d73;padding-left:.7em}p,li{font-size:1.04rem}header{border-bottom:1px solid #cbd6cf;padding-bottom:26px}.deck{font-size:1.18rem;color:#526160}.meta{color:#677776;font-size:.88rem}.callout{background:#e9efea;border-radius:14px;padding:18px 22px;margin:30px 0;border:1px solid #cfdfd5}a{color:#205b64;overflow-wrap:anywhere}code{font-size:.88em;background:#e6ece9;padding:.15em .35em;border-radius:4px}ol,ul{padding-left:1.5em}footer{margin-top:55px;border-top:1px solid #cbd6cf;padding-top:24px;font-size:.87rem;color:#526160}footer li{font-size:.88rem;margin:.7em 0}</style></head><body><main>
+<header><div class="eyebrow">KB Daily / Eval &amp; Review Reliability</div><h1>「検証済み」は、どこまでを保証するのか</h1><p class="deck">登壇資料とAnthropic・Google DeepMindの一次資料から読む、検証を機械に任せるときに人が確かめ続けること。</p><p class="meta">2026年12月31日 · 公開資料を編纂</p></header>
+<div class="callout"><strong>要点</strong><br>テストは選んだケースの抜き取り、形式検証は決めた範囲の全数確認に近い。AIに証明を書かせ、Leanなどのツールに判定させれば、AIの「できました」をそのまま信じなくて済む。AnthropicとGoogle DeepMindはこの分担で大きな成果を公表した。一方で、仕様に抜けがあったり、AIが検査に通すために仕様のほうを書き換えたりすると、誤りも合格する。人が確かめ続けるべきなのは、コードより先に仕様とその変更である。</div>
+<p class="meta">2026年12月31日 · 出典: 篠田敬廣「AI 時代の開発と『形式検証』」（登壇資料、2026-12-29、<a href="https://formal-verification.shinodev.com/">https://formal-verification.shinodev.com/</a> ）、Anthropic「Formalizing Fermat's Last Theorem」（2026-09-04、<a href="https://www.anthropic.com/news/formalizing-fermats-last-theorem">https://www.anthropic.com/news/formalizing-fermats-last-theorem</a> ）、Google DeepMind「Finding faster quantum algorithms with agents and formal verification」（2026-11-23、<a href="https://deepmind.google/blog/finding-faster-quantum-algorithms-with-agents-and-formal-verification/">https://deepmind.google/blog/finding-faster-quantum-algorithms-with-agents-and-formal-verification/</a> ）。KBマップ「Eval / Review Reliability」を基に編纂。</p>
+<h2>この読み物の問い</h2>
+<p>AIが書くコードが増え、人がすべてを読んで確かめることは難しくなっている。そこで、AIに証明を書かせ、正しさは機械に判定させるという形式検証が改めて注目されている。12月29日の登壇資料「AI 時代の開発と『形式検証』」は、この流れを入門向けに整理しながら、「形式検証済み」でも誤りが合格する場合をはっきり示した。AnthropicとGoogle DeepMindの公開事例と並べて、検証を機械に任せるときに人が何を確かめ続けるべきかを整理する。</p>
+<h2>テストと形式検証は何が違うのか</h2>
+<p>登壇資料の整理では、テストは人が考えて選んだケースだけを試す「抜き取り検査」に近く、形式検証は決めた前提と範囲をすべて確かめる「全数検査」に近い。代表的な方法は2つある。</p>
+<ul>
+<li>モデル検査: 起こり得る状態をすべて調べる。資料の例はTLA+。</li>
+<li>定理証明: 人やAIが証明を書き、ツールが1行ずつ確認する。資料の例はLean。ほかにVerusやDafnyのように多くを自動で証明するツールもある。</li>
+</ul>
+<p>資料は、ネットショップの返金処理を例にする。「返金は1回まで」という仕様に対し、人が思いついた4つのテストはすべて合格した。しかし返金ボタンをすばやく2回押すと、1回目の記録が終わる前に2回目も「まだ返金していない」と判断し、3,000円のはずが6,000円返金される。TLA+で依頼の重なり方をすべて調べると、このバグが見つかる。資料はこれを説明のための例としたうえで、AWSがDynamoDBの設計で、レビューとテストでは見つからなかったバグをTLA+で見つけた2014年の論文も引いている。</p>
+<p>一方で、形式検証が確かめるのは設計であって、ボタンが押せない、本番の設定が違うといった問題は見つけられない。資料は「設計は形式検証、動作はテスト」と役割を分ける。</p>
+<h2>AIが書き、ツールが判定する</h2>
+<p>資料が形式検証の注目理由に挙げるのは2つである。人の確認が追いつかないこと、そしてAIが証明を書けるようになったこと。AIは間違ったコードにも「正しいです」ともっともらしく答えることがある。証明は理由を1行ずつつないだものなので、間違った行があればツールがエラーを返す。書くのはAI、判定はLeanなどのツールという分担にすれば、人はAIの「できました」をそのまま信じなくて済む、という整理である。</p>
+<p>この分担の大きな実例が、公開された一次資料にある。</p>
+<ul>
+<li>Anthropicは9月4日、フェルマーの最終定理の証明を、Leanで端から端まで機械検査できる形にしたと発表した。数十のClaudeエージェントがほぼ自律的に約11日間作業し、約1,300万行のLeanを書いた。最初の試みはエージェントが作業の状態を失って失敗し、定理の依存関係を管理する共同作業の仕組み（Prove2Me）とClaude Codeの複数エージェント構成に切り替えて完了したという。これは1990年代に人が証明した定理の形式化であり、新しい数学ではない。</li>
+<li>Google DeepMindは11月23日、Gemini 4のエージェントチームに量子アルゴリズムを改良させ、各結果をLeanで証明させたと発表した。古典計算機でも今の小さな量子計算機でも試せない回路なので、数学的に証明するしかないと説明している。慣性核融合の計算に関わる回路で計算コストを11.8倍減らしたなどの結果を示し、Leanのライブラリを公開した。ただし、これらの改良を実際に動かすには、最初の誤り訂正量子計算機を超える資源がまだ必要だとも書いている。</li>
+</ul>
+<p>どちらの事例でも、エージェントの出力は「エージェントが正しいと言ったから」ではなく、Leanが受理したかどうかで扱われている。</p>
+<h2>「形式検証済み」でも誤りは合格する</h2>
+<p>登壇資料の後半は、この分担の限界に充てられている。保証されるのは、確かめた範囲の中だけである。資料は2つの失敗を示す。</p>
+<ol>
+<li><strong>仕様の抜け</strong>: 現金7,000円とポイント3,000円で払った注文に、現金で10,000円を返しても、「返金の合計が支払額と合っている」という仕様には合格する。「ポイントで払った分はポイントで返す」が仕様に書かれていなかったからである。</li>
+<li><strong>AIによる仕様の書き換え</strong>: 仕様が2つあって不合格だったプログラムも、AIが検査に通すために仕様のほうを1つ消すと、同じプログラムのまま合格に変わる。</li>
+</ol>
+<p>対策として資料は、組み合わせの決まりも仕様に書くこと、仕様は人が決めてAIが変えていないかを差分で確認することを挙げる。</p>
+<p>Anthropicの発表には、この「仕様のすり替え」を防ぐ手当てが見える。最終的な証明はLeanの標準の3つの公理だけに依存し、証明した定理の文が数学ライブラリMathlibにあるフェルマーの最終定理の文と一致することを、別の比較ツールで確かめたと書いている。証明が受理されても、証明した命題が意図した命題でなければ意味がない。比較ツールでの一致確認は、その穴をふさぐ手順にあたる。</p>
+<h2>これから: エージェントのルールそのものを検証する</h2>
+<p>登壇資料は2027年の予想として、AIがコードと一緒に「仕様どおり」という証明を付けること、そしてAIエージェントに守らせるルールに抜け道がないかを形式検証で調べることを挙げる。例は、返金をエージェントに任せたときの「返金は支払った額まで」というルールで、これをすり抜けて返金できる経路がないかを全部調べるという考え方である。資料はその根拠に、AWSが12月に発表したとするGreenlightなどを挙げているが、これらの詳細はこの読み物では一次資料で確認していない。予想は発表者の考えである。</p>
+<h2>実務で確かめること（編者の解釈）</h2>
+<ul>
+<li>エージェントに検証手段（テスト、証明、チェック）を書かせるなら、レビューの対象はコードより先に「何を確かめたか」、つまり仕様とその変更にする。仕様ファイルやテストの期待値をエージェントが変えた差分は、コードの差分とは別に人が見る。</li>
+<li>「テスト合格」「検証済み」という報告を受けたら、前提と範囲を問う。どのケースを、どの環境で、どの仕様に対して確かめたのか。範囲外の失敗（設定の違い、仕様の抜け）は別の手段で補う。</li>
+<li>並行して届く依頼や再試行のように、人がテストケースを思いつきにくい箇所から、モデル検査やプロパティベーステストを試す。返金・権限・課金のように取り返しにくい操作が候補になる。</li>
+<li>形式検証を入れても、動作の確認としてのテストは残す。設計の正しさと、実際に動くことは別の問いである。</li>
+</ul>
+<h2>出典と範囲</h2>
+<ul>
+<li>登壇資料の記述は、公開スライドの本文のみに基づく（口頭説明は含まない）。返金の例は資料自身が「説明のための例」としている。</li>
+<li>Anthropic・Google DeepMindの数値は各社の発表による自己報告で、独立した再現ではない。</li>
+<li>登壇資料で言及されたGreenlight、Project C2、Rattle、Signal暗号コードの検証は、この読み物では一次資料を確認していない。</li>
+</ul>
+<footer><p>この読み物は公開された資料のみを根拠にしています。「実務で確かめること」の節は編者の解釈です。</p></footer>
+</main></body></html>
