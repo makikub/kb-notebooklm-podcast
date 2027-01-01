@@ -1,0 +1,45 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Grok 5（2026-12-31、ベータ）とClaude Opus 5.6（2026-12-21）の公式発表から、100万トークンあたりの定価と1タスクあたりの費用の違い、両社の比較の示し方、自分の業務で測り直す手順を整理する。"><title>モデルの値段は、1件あたりで比べる</title><style>:root{color-scheme:light}*{box-sizing:border-box}body{margin:0;background:#f5f3ec;color:#253134;font-family:-apple-system,BlinkMacSystemFont,"Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif;line-height:1.85}main{max-width:790px;margin:0 auto;padding:48px 24px 100px}.eyebrow{font-size:.82rem;letter-spacing:.12em;color:#34716c;font-weight:700}h1{font-size:clamp(2rem,5vw,3.4rem);line-height:1.35;letter-spacing:-.04em;margin:.5em 0 .3em}h2{font-size:1.38rem;margin:2.1em 0 .6em;border-left:4px solid #397d73;padding-left:.7em}p,li{font-size:1.04rem}header{border-bottom:1px solid #cbd6cf;padding-bottom:26px}.deck{font-size:1.18rem;color:#526160}.meta{color:#677776;font-size:.88rem}.callout{background:#e9efea;border-radius:14px;padding:18px 22px;margin:30px 0;border:1px solid #cfdfd5}a{color:#205b64;overflow-wrap:anywhere}code{font-size:.88em;background:#e6ece9;padding:.15em .35em;border-radius:4px}ol,ul{padding-left:1.5em}footer{margin-top:55px;border-top:1px solid #cbd6cf;padding-top:24px;font-size:.87rem;color:#526160}footer li{font-size:.88rem;margin:.7em 0}</style></head><body><main>
+<header><div class="eyebrow">KB Daily / AI Adoption ROI</div><h1>モデルの値段は、1件あたりで比べる</h1><p class="deck">SpaceX Super IntelligenceとAnthropicの一次資料から読む、定価の表では分からないモデルの費用。</p><p class="meta">2027年1月1日 · 公開資料を編纂</p></header>
+<div class="callout"><strong>要点</strong><br>Grok 5の定価は出力$6でOpus 5.6（$20）の3分の1以下だが、総合指標ではOpus 5.6が上にある。両社とも、100万トークンあたりの定価ではなく「1件の仕事にいくらかかったか」で比べる見せ方をとった。1件あたりの費用はトークンの使用量とeffortの設定で大きく変わる。数字はいずれも発表元の推計なので、自分の業務の代表タスクで測り直すのが確実である。</div>
+<p class="meta">2027年1月1日 · 出典: SpaceX Super Intelligence「Introducing Grok 5」（2026-12-31、<a href="https://spacexsi.com/news/grok-5">https://spacexsi.com/news/grok-5</a> ）、Anthropic「Introducing Claude Opus 5.6 and Claude Sonnet 5.6」（2026-12-21、<a href="https://www.anthropic.com/claude-opus-5-6-and-sonnet-5-6">https://www.anthropic.com/claude-opus-5-6-and-sonnet-5-6</a> ）。KBマップ「AI Adoption ROI and Capability Investment」を基に編纂。</p>
+<h2>この読み物の問い</h2>
+<p>12月31日、SpaceX Super IntelligenceがGrok 5をベータ公開した。10日前にはAnthropicがClaude Opus 5.6を出している。どちらの発表も、100万トークンあたりの定価とは別に「1件の仕事にいくらかかったか」を前面に出した。モデルの値段をどう比べればよいのか、2つの一次資料から整理する。</p>
+<h2>定価だけを見ると</h2>
+<p>定価（100万トークンあたり）は次のとおりである。</p>
+<ul>
+<li>Grok 5: 入力$2、出力$6、キャッシュ読み込み$0.2。前世代Grok 4.7と同じ定価。ベータ期間中はAPIが50%引きで、100万トークンの長文脈はベータ後に標準の3倍の価格になる。</li>
+<li>Claude Opus 5.6: 入力$4、出力$20。前世代Opus 5.5と同じ。Sonnet 5.6は入力$2、出力$10。高速版のFast modeはOpus 5.6で入力$8、出力$40。</li>
+</ul>
+<p>出力の定価で見ると、Grok 5はOpus 5.6の3分の1以下である。一方、発表元の総合指標（Artificial Analysis Intelligence Index）では、Grok 5が60、Opus 5.6が65（各社の最高effort）で、Opus 5.6が上にある。</p>
+<h2>両社が示した「1件あたり」</h2>
+<p>Grok 5の発表は、ベンチマークの1タスクあたりの費用を並べた。</p>
+<ul>
+<li>コーディング（CodeBench 4.1）: Opus 5.6が$15.62、Grok 5が$4.27。</li>
+<li>知識労働（Artificial Analysis Briefcase）: Claude Fable 5.2が$59.95、Opus 5.6が$22.29、GPT-6.3 Astraが$17.58、Grok 5が$7.93。発表元は、Grok 5がGPT-6.3 Astraを上回り、費用は55%少ないとする。</li>
+<li>企業文書の質問応答（OfficeQA Pro V2）: Fable 5.2が約$8、Gemini 4 Neonが約$5、Grok 5が$3.13。</li>
+</ul>
+<p>Anthropicも、effort（考える量の設定）ごとにスコアとタスク単価を並べて示した。たとえばMedium effortでは、Opus 5.6がFrontierCode 2.0で56%（Opus 5.5は31%）を、より低いタスク単価で出したとする。Artificial Analysisの指標では、Opus 5.6はHigh effortでGPT-6.3 Astraの最高スコア（61）に並び、費用は約3分の1だという。逆にSonnet 5.6はClaude Codeの既定設定で約10%費用が増えるとし、費用を抑えたい場合はeffortをLowにするよう勧めている。</p>
+<p>1件あたりの費用は、定価だけでは決まらない。同じ仕事に使うトークンの量、ツールを呼ぶ回数、考える量の設定で大きく変わる。Grok 5の発表には、SpaceXの誘導・制御の評価でGrok 5（High）が94.8%を平均約12.2万トークンで、Grok 4.7（High）が33.1%を約19.1万トークンで出したという図もある。正答率が高いモデルが、使うトークンも少ない場合がある。</p>
+<h2>値段の裏側にある推論の効率</h2>
+<p>Grok 5の定価が前世代と同じで済んだ理由として、発表は推論基盤を挙げる。自社製の推論エンジンを作り直し、GPUあたりに提供できるトークン数がGrok 4.7の5倍になったという。モデルは1.8兆パラメータのlooped transformer（同じ層を繰り返し使う構造）で、Grok 4.7の2.1兆より小さい。価格は、モデルの性能だけでなく、提供側の効率とも結びついている。</p>
+<h2>数字を読むときの注意</h2>
+<ul>
+<li>どちらの数字も発表元が自分で測ったもので、第三者による再現ではない。他社モデルの数値も、発表元の表に載ったものである。同じベンチマークでも表によって値がずれる例がある（Terminal-Bench 4.1のOpus 5.6は、Grok 5の表では73.7%、Anthropicの発表では73.0%）。</li>
+<li>タスク単価の測定条件（effort、試行回数、ハーネス）は、Grok 5の発表には書かれていない。</li>
+<li>TeslaBenchやSpaceXの誘導・制御の評価は社内ベンチで、外部から確かめられない。</li>
+<li>Grok 5はベータで、安全評価の詳細をまとめたmodel cardは「今後公開」とされている。ベータ中の50%引きは一時的な価格である。</li>
+</ul>
+<h2>実務で確かめること（編者の解釈）</h2>
+<ul>
+<li>モデルを選ぶときは、定価の表ではなく、自分の業務の代表的なタスクを10〜20件選び、1件あたりの費用・所要時間・やり直しの回数を測る。発表元のタスク単価は、測る候補を絞る目安にとどめる。</li>
+<li>effortの設定を比較に含める。同じモデルでもeffortで費用と品質が変わるため、「モデルAとモデルB」ではなく「モデルAのMediumとモデルBのHigh」のように組み合わせで比べる。</li>
+<li>ベータ価格や期間限定の割引は、正式提供後の価格で試算し直す。長文脈が別料金になる場合は、実際の入力の長さで計算する。</li>
+<li>「総合指標で上」と「1件あたりが安い」は両立する。品質の下限（やり直しが増えないか）を先に決め、それを満たすなかで安いものを選ぶ。</li>
+</ul>
+<h2>出典と範囲</h2>
+<ul>
+<li>価格・提供条件・ベンチマーク・タスク単価は、2つの発表記事の記載に基づく（2027年1月1日に取得）。</li>
+<li>Xで流れたGrok 5の利用条件に関する情報のうち、発表記事で確認できないものは扱っていない。</li>
+</ul>
+<footer><p>この読み物は公開された資料のみを根拠にしています。「実務で確かめること」の節は編者の解釈です。</p></footer>
+</main></body></html>
